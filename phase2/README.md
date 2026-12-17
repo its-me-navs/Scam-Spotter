@@ -41,6 +41,9 @@ Person 1 (R1-R8): otp_theft, fake_kyc, refund_link, qr_trick, digital_arrest, cl
 Person 2 (R9-R15+): family_emergency, lottery_prize, job_investment, send_one_rupee,
 unauthorised_debit, fake_support, plus advice and reporting rules.
 
-### 8. ETA
-Stub with these signatures is already pushed. Working unify/substitute: tonight.
-forward_chain and backward_chain: tomorrow (Wed).
+### 8. Report Queries
+| # | Query (plain English) | Facts | Goal | Expected |
+|---|-----------------------|-------|------|----------|
+| Q1 | Caller claims to be bank, asks OTP | asks_for(c1,otp), claims_to_be(c1,bank), contact_via(c1,call) | scam_type(c1,otp_theft) | YES |
+| Q2 | Video call, "police", threatens arrest | claims_to_be(c1,police), contact_via(c1,video_call), threatens(c1) | scam_type(c1,digital_arrest) | YES |
+| Q3 | Bank SMS about refund, no link | claims_to_be(c1,bank), contact_via(c1,sms) | scam_type(c1,refund_link) | NO |
