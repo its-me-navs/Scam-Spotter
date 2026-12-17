@@ -42,7 +42,7 @@ Person 2 (R9-R15+): family_emergency, lottery_prize, job_investment, send_one_ru
 unauthorised_debit, fake_support, plus advice and reporting rules.
 
 ### 8. Report Queries
-| # | Query (plain English) | Facts | Goal | Expected |
+| # | Query | Facts | Goal | Expected |
 |---|-----------------------|-------|------|----------|
 | Q1 | Caller claims to be bank, asks OTP | asks_for(c1,otp), claims_to_be(c1,bank), contact_via(c1,call) | scam_type(c1,otp_theft) | YES |
 | Q2 | Video call, "police", threatens arrest | claims_to_be(c1,police), contact_via(c1,video_call), threatens(c1) | scam_type(c1,digital_arrest) | YES |

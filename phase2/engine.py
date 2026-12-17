@@ -1,3 +1,6 @@
+import itertools
+_counter = itertools.count(1)
+
 def is_var(t):
     return isinstance(t, str) and t.startswith("?")
 
@@ -73,5 +76,71 @@ def forward_chain(facts, rules):
                 changed = True
     return known, trace
 
+def term_vars(t):
+    if is_var(t):
+        return {t}
+    if isinstance(t, tuple):
+        return set().union(*(term_vars(a) for a in t)) if t else set()
+    return set()
+
+def rename(rule):
+    """Fresh variable names per use, so '?x' in two rules never clash."""
+    n = next(_counter)
+    def r(t):
+        if is_var(t):
+            return f"{t}#{n}"
+        if isinstance(t, tuple):
+            return tuple(r(a) for a in t)
+        return t
+    head, body = r(rule["head"]), [r(b) for b in rule["body"]]
+    vs = term_vars(head).union(*(term_vars(b) for b in body))
+    return {"id": rule["id"], "head": head, "body": body, "vars": vs}
+
+MAX_DEPTH = 25
+
+def _prove(goal, facts, rules, subst, stack, depth):
+    """Yield (subst, node) for every way to prove goal."""
+    g = substitute(goal, subst)
+    if depth > MAX_DEPTH or g in stack:      # loop guard
+        return
+    for f in facts:
+        s = unify(g, f, subst)
+        if s is not None:
+            yield s, {"goal": g, "rule": "fact", "vars": set(), "children": []}
+    for rule in rules:
+        r = rename(rule)
+        s = unify(g, r["head"], subst)
+        if s is None:
+            continue
+        for s2, kids in _prove_all(r["body"], facts, rules, s, stack + [g], depth + 1):
+            yield s2, {"goal": g, "rule": r["id"], "vars": r["vars"], "children": kids}
+
+def _prove_all(goals, facts, rules, subst, stack, depth):
+    """Prove a list of goals in order; backtracks through the generators."""
+    if not goals:
+        yield subst, []
+        return
+    for s, node in _prove(goals[0], facts, rules, subst, stack, depth):
+        for s2, rest in _prove_all(goals[1:], facts, rules, s, stack, depth):
+            yield s2, [node] + rest
+
+def _finalize(node, s):
+    """Apply the final substitution so every node shows resolved values."""
+    node["goal"] = substitute(node["goal"], s)
+    vs = node.pop("vars")
+    node["subst"] = {v.split("#")[0]: substitute(v, s) for v in sorted(vs)}
+    for c in node["children"]:
+        _finalize(c, s)
+
 def backward_chain(goal, facts, rules, subst=None):
-    raise NotImplementedError
+    """Return (ok, subst, proof). subst covers only the goal's own variables."""
+    facts = sorted(set(facts))
+    for s, node in _prove(goal, facts, rules, dict(subst or {}), [], 0):
+        _finalize(node, s)
+        return True, {v: substitute(v, s) for v in term_vars(goal)}, node
+    return False, {}, {"goal": goal, "rule": None, "subst": {}, "children": []}
+
+def print_tree(n, indent=0):
+    print("  " * indent + f"{n['goal']}  [{n['rule']}] {n['subst'] or ''}")
+    for c in n["children"]:
+        print_tree(c, indent + 1)
