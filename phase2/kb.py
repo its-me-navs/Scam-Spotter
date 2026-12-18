@@ -1,9 +1,12 @@
+ENTITY = "c1"
 # FACTS: what is known about the user's situation, as tuples.
-FACTS = []
+FACTS = set()
 
 # RULES: at least 15. Format (from the assignment): scam(x) <- asks_for_otp(x) AND claims_bank(x)
 # {"id": "R1", "head": ("scam", "?x"), "body": [("asks_for_otp", "?x"), ("claims_bank", "?x")]}
 RULES = [
+  {"id":"R0","head":("scam","?x"),
+  "body":[("scam_type","?x","?t")]},
  {"id":"R1","head":("scam_type","?x","otp_theft"),
   "body":[("asks_for","?x","otp"),("claims_to_be","?x","bank")]},
  {"id":"R2","head":("scam_type","?x","otp_theft"),

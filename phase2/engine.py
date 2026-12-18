@@ -1,4 +1,5 @@
 import itertools
+
 _counter = itertools.count(1)
 
 def is_var(t):
@@ -144,3 +145,32 @@ def print_tree(n, indent=0):
     print("  " * indent + f"{n['goal']}  [{n['rule']}] {n['subst'] or ''}")
     for c in n["children"]:
         print_tree(c, indent + 1)
+
+def next_question(facts, asked, rules, askable, entity="c1"):
+    """Pick the next fact to ask about, or None.
+    facts: known true facts (ground). asked: ground facts already asked (yes or no).
+    askable: ground facts the bot is able to ask about.
+    Ranks unfired rules by how many body terms are already known."""
+    known = set(facts)
+    best = None                      # (known_count, -missing, fact)
+    for rule in rules:
+        body = [substitute(b, {"?x": entity}) for b in rule["body"]]
+        missing = []
+        ok = True
+        for b in body:
+            if any(unify(b, f, {}) is not None for f in known):
+                continue
+            if b in askable and b not in asked:
+                missing.append(b)
+            elif b in askable:       # asked and answered "no": rule is dead
+                ok = False
+                break
+            else:                    # derived predicate, not askable directly
+                continue
+        if not ok or not missing:
+            continue
+        have = len(body) - len(missing)
+        key = (have, -len(missing))
+        if best is None or key > best[0]:
+            best = (key, missing[0])
+    return best[1] if best else None

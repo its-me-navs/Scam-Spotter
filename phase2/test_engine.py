@@ -1,4 +1,6 @@
 import pytest
+from phase2.engine import next_question
+
 from phase2.engine import (unify, substitute, forward_chain,
                            backward_chain, term_vars)
 from phase2 import kb
@@ -151,3 +153,14 @@ def test_refund_link_needs_sent_link():
     for r in kb.RULES:
         if r["head"][:1] == ("scam_type",) and r["head"][2] == "refund_link":
             assert any(b[0] == "sent_link" for b in r["body"])
+
+def test_next_question_follows_live_rule():
+    rules = [R1]
+    askable = {("asks_for","c1","otp"), ("claims_to_be","c1","bank")}
+    q = next_question({("asks_for","c1","otp")}, set(), rules, askable)
+    assert q == ("claims_to_be","c1","bank")
+
+def test_next_question_skips_dead_rule():
+    askable = {("asks_for","c1","otp"), ("claims_to_be","c1","bank")}
+    asked = {("claims_to_be","c1","bank")}          # answered no
+    assert next_question({("asks_for","c1","otp")}, asked, [R1], askable) is None
