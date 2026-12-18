@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scam Spotter - Phase 2 (rule-based)</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Scam Spotter <span class="tag">Phase 2: rule-based, offline</span></h1>
+      <div class="actions">
+        <button id="whyBtn" type="button">Why?</button>
+        <button id="newBtn" type="button">New chat</button>
+      </div>
+    </header>
+
+    <section id="log" class="log" aria-live="polite"></section>
+
+    <details id="trace" class="trace">
+      <summary>Rules firing, step by step</summary>
+      <ol id="steps"><li class="muted">No rules have fired yet.</li></ol>
+    </details>
+
+    <div class="composer">
+      <input id="msg" type="text" maxlength="1000" autocomplete="off"
+             placeholder="Describe the call, message or link...">
+      <button id="sendBtn" type="button">Send</button>
+    </div>
+    <p class="note">Demo for PayNest (fictional app). In India, report cyber fraud on 1930 or cybercrime.gov.in.</p>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

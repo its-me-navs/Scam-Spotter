@@ -1,0 +1,28 @@
+﻿:root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#6b7280; --user:#2563eb; --bot:#e8ebf1; --line:#d9dde5; --accent:#0f766e; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#12151c; --card:#1b2030; --text:#e6e9f0; --muted:#9aa3b5; --bot:#262c3d; --line:#313853; --accent:#2dd4bf; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 system-ui, sans-serif; }
+.app { max-width:760px; margin:0 auto; min-height:100vh; padding:16px; display:flex; flex-direction:column; gap:12px; }
+header { display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; }
+h1 { font-size:1.2rem; margin:0; }
+.tag { font-size:.75rem; color:var(--accent); font-weight:500; margin-left:6px; }
+button { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:8px 14px; cursor:pointer; font:inherit; }
+button:hover { border-color:var(--accent); }
+#sendBtn { background:var(--user); color:#fff; border-color:var(--user); }
+.log { flex:1; min-height:300px; max-height:55vh; overflow-y:auto; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+.msg { max-width:85%; padding:8px 12px; border-radius:12px; white-space:pre-wrap; word-wrap:break-word; }
+.msg.user { align-self:flex-end; background:var(--user); color:#fff; }
+.msg.bot { align-self:flex-start; background:var(--bot); }
+.trace { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; }
+.trace summary { cursor:pointer; font-weight:600; }
+#steps { margin:8px 0 0; padding-left:20px; }
+#steps li { margin:4px 0; animation:fade .3s ease; }
+#steps code { background:var(--bot); padding:1px 5px; border-radius:4px; font-size:.85rem; }
+.rid { color:var(--accent); font-weight:700; }
+.muted { color:var(--muted); list-style:none; margin-left:-20px; }
+.composer { display:flex; gap:8px; }
+.composer input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font:inherit; }
+.note { font-size:.8rem; color:var(--muted); margin:0; }
+@keyframes fade { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
