@@ -55,7 +55,8 @@ RAW = [
     (r"(?:https?://|www\.)\S+|\b(?:link|url)\b", ("sent_link", E)),
     (r"\b(?:unknown|new|strange|random|unfamiliar|different|unsaved|foreign)\s+(?:number|person|caller|sender|contact|id|account)\b|\bstranger\b|\bsomeone (?:i|we) (?:don't|do not|dont) know\b", ("unknown_sender", E)),
     (r"\b(?:lost|deducted|debited|withdrawn|stolen|missing|gone)\b.{0,30}\b(?:money|amount|rs|rupees?)\b|\b(?:money|amount|rupees?|rs\.?)\b.{0,30}\b(?:deducted|debited|withdrawn|stolen|missing|gone|lost)\b|\b(?:deducted|debited)\b|\bunauthori[sz]ed\b", ("money_lost", E)),
-    # TODO: ("clicked_link", E) once Person 1 confirms the predicate name
+    (r"\bkyc\b|\bknow your customer\b", ("mentions_kyc", E)),
+    (r"\b(?:clicked|tapped|opened|visited)\b.{0,25}\b(?:link|url)\b|\b(?:link|url)\b.{0,25}\b(?:i clicked|i opened|i tapped)\b", ("clicked", E)),
 ]
 PATTERNS = [(re.compile(rx), fact) for rx, fact in RAW]
 
@@ -126,6 +127,8 @@ if __name__ == "__main__":
         "money was deducted from my bank account",
         "what should I do now",
         "hello",
+        "i clicked the link",
+        "he said my kyc expired",
     ]
     for s in tests:
         print(s, "->", recognise_intent(s))
