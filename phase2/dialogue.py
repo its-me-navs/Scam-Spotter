@@ -98,6 +98,9 @@ class Dialogue:
 
         self.facts.update(new_facts)
         self.last_all, self.last_trace = forward_chain(self.facts, kb.RULES)
+        if intent == "what_to_do" and not new_facts and ("scam", ENTITY) not in self.last_all:
+            return self._result("To report fraud or ask for help: call 1930 or report at "
+                                "cybercrime.gov.in. Tell me what happened and I'll check it against my rules.")
 
         if ("scam", ENTITY) in self.last_all:
             return self._result(self._scam_reply())
