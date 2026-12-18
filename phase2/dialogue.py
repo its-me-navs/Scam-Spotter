@@ -26,6 +26,7 @@ class Dialogue:
         self.pending = None           # fact we are waiting for a yes/no on
         self.last_trace = []
         self.last_all = set()
+        self._questions = {}
 
     # ---- helpers ----------------------------------------------------------
     def _steps(self):
@@ -36,14 +37,36 @@ class Dialogue:
     def _result(self, reply):
         return {"reply": reply, "steps": self._steps()}
 
+    def _ground(self, term):
+        return tuple(ENTITY if p == "?x" else p for p in term)
+
+    def _ask(self, fact):
+        self.asked.add(fact)
+        self.pending = fact
+        return self._questions[fact]
+
     def _next_question(self):
-        for pattern, question in kb.QUESTIONS.items():
-            fact = tuple(ENTITY if p == "?x" else p for p in pattern)
-            if fact in self.facts or fact in self.denied or fact in self.asked:
+        self._questions = {self._ground(p): q for p, q in kb.QUESTIONS.items()}
+        best_fact, best_known = None, 0
+        for rule in kb.RULES:
+            if rule["head"][0] != "scam_type":
                 continue
-            self.asked.add(fact)
-            self.pending = fact
-            return question
+            body = [self._ground(t) for t in rule["body"]]
+            if any(t in self.denied for t in body):
+                continue
+            missing = [t for t in body if t not in self.facts]
+            if any(t not in self._questions for t in missing):
+                continue
+            todo = [t for t in missing if t not in self.asked]
+            known = len(body) - len(missing)
+            if todo and known > best_known:
+                best_fact, best_known = todo[0], known
+        if best_fact:
+            return self._ask(best_fact)
+        if not self.facts:
+            for fact in self._questions:
+                if fact not in self.denied and fact not in self.asked:
+                    return self._ask(fact)
         return None
 
     def _scam_reply(self):
